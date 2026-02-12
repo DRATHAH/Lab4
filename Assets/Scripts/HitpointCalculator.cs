@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
+using Unity.Mathematics.Geometry;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +23,8 @@ public class HitpointCalculator : MonoBehaviour
     public TMP_Dropdown raceDropdown;
     public TMP_Text levelText;
     public Slider levelSlider;
+    public TMP_Text conText;
+    public Slider conSlider;
     public Toggle toughToggle;
     public Toggle stoutToggle;
     public Toggle averagedToggle;
@@ -60,6 +63,7 @@ public class HitpointCalculator : MonoBehaviour
 
     string chosenRace = "Dwarf";
     string chosenClass = "Artificer";
+    CharacterClass character;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -96,6 +100,13 @@ public class HitpointCalculator : MonoBehaviour
     public void SetLevelText()
     {
         levelText.text = "Choose Your Level: " + levelSlider.value;
+    }
+
+    // Visually display the value of the constitution slider
+    public void SetConText()
+    {
+        conText.text = "Constitution: " + conSlider.value;
+        abilityScores[2] = (int)conSlider.value;
     }
 
     public void CalculateHitpoints()
@@ -156,9 +167,21 @@ public class HitpointCalculator : MonoBehaviour
             total += 2 * charLevel;
         }
 
-        // Convert total to int to round down HP
-        total = (int)total;
+        // Convert total to int to round down HP, clamp to min of 1 hp
+        total = Mathf.Clamp((int)total, 1, Mathf.Infinity);
 
+        // Set total health text to calculated health
         hpText.text = "Total HP: " + total;
+
+        // Create/modify the character class with the stats
+        if (character == null)
+        {
+            character = new CharacterClass((int)levelSlider.value, (int)total, chosenRace, chosenClass);
+        }
+        else
+        {
+            character.ModifyStats((int)levelSlider.value, (int)total, chosenRace, chosenClass);
+        }
+            character.PrintStats();
     }
 }
